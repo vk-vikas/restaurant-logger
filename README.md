@@ -1,36 +1,106 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Restaurant Logger 🍽️
+
+A Letterboxd-inspired web application for rating, logging, and reviewing restaurants.
+
+## Features
+
+- 🔍 **Search Restaurants** - Find restaurants using Google Places API
+- ⭐ **Rate & Review** - Rate restaurants (1-5 stars) and write detailed reviews
+- 📅 **Log Visits** - Keep a diary of restaurant visits with dates and notes
+- 📋 **Create Lists** - Organize restaurants into custom lists (e.g., "Favorite Pizza Places")
+- 👥 **Social Features** - Follow other users and see their restaurant activity
+- 🏠 **Activity Feed** - Discover new restaurants through your social feed
+
+## Tech Stack
+
+- **Framework**: Next.js 14+ (App Router)
+- **Language**: TypeScript
+- **Styling**: Tailwind CSS + shadcn/ui
+- **Database**: PostgreSQL with Prisma ORM
+- **Authentication**: NextAuth.js v5 (Google & GitHub OAuth)
+- **External API**: Google Places API
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
 
+- Node.js 18+ 
+- npm or pnpm
+- PostgreSQL database (Supabase or Neon recommended)
+
+### Installation
+
+1. Clone the repository:
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone <your-repo-url>
+cd restaurant-logger
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. Install dependencies:
+```bash
+npm install
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+3. Set up environment variables:
+```bash
+cp .env.example .env.local
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Update `.env.local` with your credentials:
+- `DATABASE_URL` - PostgreSQL connection string
+- `NEXTAUTH_SECRET` - Generate with `openssl rand -base64 32`
+- `GOOGLE_CLIENT_ID` & `GOOGLE_CLIENT_SECRET` - From Google Cloud Console
+- `GITHUB_CLIENT_ID` & `GITHUB_CLIENT_SECRET` - From GitHub OAuth App
+- `GOOGLE_PLACES_API_KEY` - From Google Cloud Console
 
-## Learn More
+4. Set up the database:
+```bash
+# Generate Prisma Client
+npm run db:generate
 
-To learn more about Next.js, take a look at the following resources:
+# Push schema to database
+npm run db:push
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+5. Run the development server:
+```bash
+npm run dev
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-## Deploy on Vercel
+## Project Structure
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```
+restaurant-logger/
+├── app/                    # Next.js App Router
+│   ├── (auth)/            # Authentication routes
+│   ├── (main)/            # Main application routes
+│   ├── api/               # API routes
+│   ├── actions/           # Server actions
+│   ├── components/        # React components
+│   ├── lib/               # Utility functions
+│   └── types/             # TypeScript types
+├── prisma/                # Prisma schema and migrations
+└── public/                # Static assets
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Development
+
+- `npm run dev` - Start development server
+- `npm run build` - Build for production
+- `npm run start` - Start production server
+- `npm run lint` - Run ESLint
+- `npm run db:studio` - Open Prisma Studio
+
+## Database
+
+This project uses Prisma as the ORM. To modify the database schema:
+
+1. Edit `prisma/schema.prisma`
+2. Run `npm run db:migrate` to create a migration
+3. Run `npm run db:generate` to regenerate Prisma Client
+
+## License
+
+MIT

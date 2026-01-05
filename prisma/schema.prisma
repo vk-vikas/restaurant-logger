@@ -1,0 +1,203 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  // Relations
+  accounts      Account[]
+  sessions      Session[]
+  reviews       Review[]
+  visits        Visit[]
+  lists         List[]
+  following     Follow[]  @relation("UserFollows")
+  followers     Follow[]  @relation("UserFollowers")
+  likes         Like[]
+  
+  @@map("users")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verification_tokens")
+}
+
+model Restaurant {
+  id              String   @id @default(cuid())
+  googlePlaceId   String   @unique
+  name            String
+  address         String
+  phoneNumber     String?
+  website         String?
+  priceLevel      Int?     // 1-4 from Google
+  rating          Float?   // Google rating
+  totalRatings    Int?     // Google total ratings
+  cuisineTypes    String[] // Array of cuisine types
+  lat             Float?
+  lng             Float?
+  photoReference  String?  // Google photo reference
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  // Relations
+  reviews         Review[]
+  visits          Visit[]
+  listItems       ListItem[]
+  
+  @@index([googlePlaceId])
+  @@map("restaurants")
+}
+
+model Review {
+  id           String     @id @default(cuid())
+  userId       String
+  restaurantId String
+  rating       Int        // 1-5 stars
+  content      String?    @db.Text
+  visitDate    DateTime?  // When they visited
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  
+  // Relations
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  likes        Like[]
+  
+  @@unique([userId, restaurantId]) // One review per user per restaurant
+  @@index([restaurantId])
+  @@index([userId])
+  @@map("reviews")
+}
+
+model Visit {
+  id           String     @id @default(cuid())
+  userId       String
+  restaurantId String
+  visitDate    DateTime   @default(now())
+  notes        String?    @db.Text
+  rating       Int?       // Optional quick rating
+  createdAt    DateTime   @default(now())
+  
+  // Relations
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  
+  @@index([userId])
+  @@index([restaurantId])
+  @@index([visitDate])
+  @@map("visits")
+}
+
+model List {
+  id          String     @id @default(cuid())
+  userId      String
+  name        String
+  description String?    @db.Text
+  isPublic    Boolean    @default(true)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  
+  // Relations
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items       ListItem[]
+  
+  @@index([userId])
+  @@map("lists")
+}
+
+model ListItem {
+  id           String     @id @default(cuid())
+  listId       String
+  restaurantId String
+  notes        String?    @db.Text
+  order        Int        @default(0)
+  createdAt    DateTime   @default(now())
+  
+  // Relations
+  list         List       @relation(fields: [listId], references: [id], onDelete: Cascade)
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  
+  @@unique([listId, restaurantId])
+  @@index([listId])
+  @@map("list_items")
+}
+
+model Follow {
+  id          String   @id @default(cuid())
+  followerId  String   // User who follows
+  followingId String  // User being followed
+  createdAt   DateTime @default(now())
+  
+  // Relations
+  follower    User     @relation("UserFollows", fields: [followerId], references: [id], onDelete: Cascade)
+  following   User     @relation("UserFollowers", fields: [followingId], references: [id], onDelete: Cascade)
+  
+  @@unique([followerId, followingId])
+  @@index([followerId])
+  @@index([followingId])
+  @@map("follows")
+}
+
+model Like {
+  id        String   @id @default(cuid())
+  userId    String
+  reviewId  String
+  createdAt DateTime @default(now())
+  
+  // Relations
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  review    Review   @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  
+  @@unique([userId, reviewId])
+  @@index([reviewId])
+  @@map("likes")
+}
